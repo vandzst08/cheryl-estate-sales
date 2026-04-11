@@ -958,6 +958,226 @@ input, select, textarea { font-family: inherit; }
 }
 .contact-link:hover { color: var(--gold-lt); }
 
+/* ── Calendar ─────────────────────────────────────────────── */
+.cal-wrap {
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.cal-month-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--cream);
+  padding: 20px 24px 16px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--border-warm);
+  letter-spacing: 0.02em;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: rgba(255,255,255,0.02);
+}
+.cal-day-name {
+  font-family: 'Lora', serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,0.15);
+}
+.cal-cell {
+  min-height: 90px;
+  padding: 8px 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  transition: background 0.2s ease;
+}
+.cal-cell:nth-child(7n) { border-right: none; }
+.cal-cell--empty { background: rgba(0,0,0,0.08); }
+.cal-cell--today { background: rgba(201,168,76,0.06); }
+.cal-cell--today .cal-date-num {
+  background: linear-gradient(135deg, #9a7228, #c9a84c);
+  color: #1a0e04;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cal-cell--has-sales { background: rgba(201,168,76,0.04); }
+.cal-date-num {
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  line-height: 22px;
+  padding: 0 2px;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.cal-sale-pill {
+  width: 100%;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 4px;
+  padding: 3px 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  text-align: left;
+}
+.cal-sale-pill:hover { background: rgba(201,168,76,0.22); }
+.cal-sale-pill--live {
+  background: rgba(201,168,76,0.2);
+  border-color: rgba(201,168,76,0.5);
+}
+.cal-live-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+.cal-pill-title {
+  font-family: 'Lora', serif;
+  font-size: 10px;
+  color: var(--gold-lt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+/* ── Email Alert Banner ────────────────────────────────────── */
+.alert-banner {
+  background:
+    linear-gradient(90deg, rgba(120,70,15,0.35) 0%, rgba(60,30,8,0.5) 50%, rgba(120,70,15,0.35) 100%),
+    rgba(0,0,0,0.1);
+  border-top: 1px solid var(--border-warm);
+  border-bottom: 1px solid var(--border-warm);
+  padding: 48px 32px;
+}
+.alert-banner-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+.alert-banner-text { flex-shrink: 0; }
+.alert-banner-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--cream);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+.alert-banner-sub {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  color: var(--text-mid);
+}
+.alert-form { flex: 1; min-width: 280px; }
+.alert-form-fields {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.alert-input {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  color: var(--text);
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 8px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  flex: 1;
+  min-width: 160px;
+}
+.alert-input:focus { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+.alert-input--zip { max-width: 110px; flex: 0 0 110px; }
+.alert-btn {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #9a7228, #c9a84c, #a87e30);
+  color: #1a0e04;
+  padding: 11px 24px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 3px 16px rgba(201,168,76,0.3);
+}
+.alert-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.alert-cats-label {
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.alert-cats-label span { opacity: 0.6; }
+.alert-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.alert-cat {
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  background: transparent;
+  transition: all 0.2s ease;
+}
+.alert-cat:hover { border-color: var(--gold); color: var(--gold); }
+.alert-cat--on {
+  background: rgba(201,168,76,0.15);
+  border-color: var(--gold);
+  color: var(--gold-lt);
+}
+.alert-success {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 16px 20px;
+  flex: 1;
+}
+.alert-success-icon {
+  font-size: 24px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.alert-success-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: var(--cream);
+  margin-bottom: 3px;
+}
+.alert-success-sub {
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  color: var(--text-mid);
+}
+
 /* ── Testimonials ─────────────────────────────────────────── */
 .testimonials-grid {
   display: grid;
@@ -1060,6 +1280,11 @@ input, select, textarea { font-family: inherit; }
   .trust-bar-inner { gap: 0; justify-content: flex-start; overflow-x: auto; }
   .trust-item { padding: 4px 14px; font-size: 11px; }
   .testimonials-grid { grid-template-columns: 1fr; }
+  .cal-cell { min-height: 64px; }
+  .cal-pill-title { display: none; }
+  .alert-banner-inner { flex-direction: column; gap: 24px; }
+  .alert-banner-text { text-align: center; }
+  .alert-input--zip { max-width: 100%; flex: 1; }
   .hero-stats { flex-direction: column; gap: 24px; }
   .hero-stat-divider { display: none; }
   .hero-stat { padding: 0; }

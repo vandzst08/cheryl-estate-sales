@@ -188,6 +188,120 @@ function MapView({ sales, onSelect }) {
   )
 }
 
+// ── Calendar View ────────────────────────────────────────────
+function CalendarView({ sales, onSelect }) {
+  const today = new Date()
+  const year  = today.getFullYear()
+  const month = today.getMonth()
+
+  // Build a map of iso-date → [sales]
+  const byDate = {}
+  sales.forEach(sale => {
+    sale.dates.forEach(d => {
+      if (!byDate[d]) byDate[d] = []
+      byDate[d].push(sale)
+    })
+  })
+
+  // Days in month + offset
+  const firstDay = new Date(year, month, 1).getDay()
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const monthName = today.toLocaleDateString('en-US', { month:'long', year:'numeric' })
+  const dayNames  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+
+  const cells = []
+  for (let i = 0; i < firstDay; i++) cells.push(null)
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d)
+
+  const isoFor = d => `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+
+  return (
+    <div className="cal-wrap">
+      <div className="cal-month-title">{monthName}</div>
+      <div className="cal-grid">
+        {dayNames.map(d => <div key={d} className="cal-day-name">{d}</div>)}
+        {cells.map((d, i) => {
+          if (!d) return <div key={`e${i}`} className="cal-cell cal-cell--empty"/>
+          const iso   = isoFor(d)
+          const daySales = byDate[iso] || []
+          const isToday  = d === today.getDate()
+          return (
+            <div key={iso} className={`cal-cell${isToday?' cal-cell--today':''}${daySales.length?' cal-cell--has-sales':''}`}>
+              <span className="cal-date-num">{d}</span>
+              {daySales.map(s => (
+                <button key={s.id} className={`cal-sale-pill${s.status==='active'?' cal-sale-pill--live':''}`} onClick={() => onSelect(s)}>
+                  {s.status==='active' && <span className="cal-live-dot"/>}
+                  <span className="cal-pill-title">{s.title.split(' ').slice(0,2).join(' ')}</span>
+                </button>
+              ))}
+            </div>
+          )
+        })}
+      </div>
+      {Object.keys(byDate).length === 0 && (
+        <div className="empty-state" style={{gridColumn:'1/-1'}}>No sales match your filters this month.</div>
+      )}
+    </div>
+  )
+}
+
+// ── Email Alert Signup ────────────────────────────────────────
+function AlertSignup() {
+  const [email, setEmail]     = useState('')
+  const [zip, setZip]         = useState('')
+  const [cats, setCats]       = useState([])
+  const [submitted, setSubmitted] = useState(false)
+
+  const toggleCat = c => setCats(prev => prev.includes(c) ? prev.filter(x=>x!==c) : [...prev, c])
+  const POPULAR = ['Furniture','Jewelry','Art','Silver','Collectibles','Books','Mid-Century','Clocks']
+
+  if (submitted) return (
+    <div className="alert-success">
+      <span className="alert-success-icon">✦</span>
+      <div>
+        <div className="alert-success-title">You're on the list</div>
+        <div className="alert-success-sub">We'll notify {email} when a new sale opens near {zip}.</div>
+      </div>
+    </div>
+  )
+
+  return (
+    <form className="alert-form" onSubmit={e => { e.preventDefault(); setSubmitted(true) }}>
+      <div className="alert-form-fields">
+        <input
+          className="alert-input"
+          type="email"
+          placeholder="your@email.com"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          required
+        />
+        <input
+          className="alert-input alert-input--zip"
+          type="text"
+          placeholder="ZIP code"
+          maxLength={5}
+          value={zip}
+          onChange={e => setZip(e.target.value.replace(/\D/g,''))}
+          required
+        />
+        <button type="submit" className="alert-btn">Notify Me</button>
+      </div>
+      <div className="alert-cats-label">I'm interested in: <span>(optional)</span></div>
+      <div className="alert-cats">
+        {POPULAR.map(c => (
+          <button
+            type="button"
+            key={c}
+            className={`alert-cat${cats.includes(c)?' alert-cat--on':''}`}
+            onClick={() => toggleCat(c)}
+          >{c}</button>
+        ))}
+      </div>
+    </form>
+  )
+}
+
 // ── Sale Card ────────────────────────────────────────────────
 function SaleCard({ sale, onClick }) {
   const isActive = sale.status === 'active'
@@ -563,19 +677,23 @@ export default function App() {
                 <button
                   className={`view-btn${viewMode==='grid'?' view-btn--active':''}`}
                   onClick={() => setViewMode('grid')}
-                  title="Grid view"
                 >⊞ Grid</button>
                 <button
                   className={`view-btn${viewMode==='map'?' view-btn--active':''}`}
                   onClick={() => setViewMode('map')}
-                  title="Map view"
                 >⊙ Map</button>
+                <button
+                  className={`view-btn${viewMode==='calendar'?' view-btn--active':''}`}
+                  onClick={() => setViewMode('calendar')}
+                >▦ Calendar</button>
               </div>
             </div>
           </div>
 
           {viewMode === 'map'
             ? <MapView sales={filtered} onSelect={setSelectedSale}/>
+            : viewMode === 'calendar'
+            ? <CalendarView sales={filtered} onSelect={setSelectedSale}/>
             : <div className="sales-grid">
                 {filtered.length===0
                   ? <div className="empty-state">No sales found matching your filters.</div>
@@ -583,6 +701,17 @@ export default function App() {
                 }
               </div>
           }
+        </div>
+      </section>
+
+      {/* Email Alert Banner */}
+      <section className="alert-banner">
+        <div className="alert-banner-inner">
+          <div className="alert-banner-text">
+            <div className="alert-banner-title">Never Miss a Sale Near You</div>
+            <div className="alert-banner-sub">Get notified by email when new estate sales open in your area</div>
+          </div>
+          <AlertSignup/>
         </div>
       </section>
 
