@@ -4,6 +4,10 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './App.css'
 
+// ── Formspree endpoint IDs — replace with your own from formspree.io ──
+const FORMSPREE_HOST_ID  = 'YOUR_HOST_FORM_ID'   // host inquiry form
+const FORMSPREE_ALERT_ID = 'YOUR_ALERT_FORM_ID'  // email alert signup
+
 // Fix leaflet default icon paths broken by bundlers
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -247,13 +251,40 @@ function CalendarView({ sales, onSelect }) {
 
 // ── Email Alert Signup ────────────────────────────────────────
 function AlertSignup() {
-  const [email, setEmail]     = useState('')
-  const [zip, setZip]         = useState('')
-  const [cats, setCats]       = useState([])
+  const [email, setEmail]         = useState('')
+  const [zip, setZip]             = useState('')
+  const [cats, setCats]           = useState([])
   const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading]     = useState(false)
+  const [error, setError]         = useState('')
 
   const toggleCat = c => setCats(prev => prev.includes(c) ? prev.filter(x=>x!==c) : [...prev, c])
   const POPULAR = ['Furniture','Jewelry','Art','Silver','Collectibles','Books','Mid-Century','Clocks']
+
+  const handleSubmit = async e => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ALERT_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email,
+          zip_code: zip,
+          interested_categories: cats.length ? cats.join(', ') : 'All categories',
+          _subject: `New Sale Alert Signup — ZIP ${zip}`,
+        })
+      })
+      const data = await res.json()
+      if (data.ok) { setSubmitted(true) }
+      else { setError('Something went wrong. Please try again.') }
+    } catch {
+      setError('Could not connect. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   if (submitted) return (
     <div className="alert-success">
@@ -266,7 +297,7 @@ function AlertSignup() {
   )
 
   return (
-    <form className="alert-form" onSubmit={e => { e.preventDefault(); setSubmitted(true) }}>
+    <form className="alert-form" onSubmit={handleSubmit}>
       <div className="alert-form-fields">
         <input
           className="alert-input"
@@ -285,8 +316,11 @@ function AlertSignup() {
           onChange={e => setZip(e.target.value.replace(/\D/g,''))}
           required
         />
-        <button type="submit" className="alert-btn">Notify Me</button>
+        <button type="submit" className="alert-btn" disabled={loading}>
+          {loading ? 'Sending…' : 'Notify Me'}
+        </button>
       </div>
+      {error && <div className="form-error">{error}</div>}
       <div className="alert-cats-label">I'm interested in: <span>(optional)</span></div>
       <div className="alert-cats">
         {POPULAR.map(c => (
@@ -387,8 +421,39 @@ function SaleModal({ sale, onClose }) {
 // ── Host Form ────────────────────────────────────────────────
 function HostForm() {
   const [form, setForm] = useState({name:'',email:'',phone:'',address:'',description:'',timing:''})
-  const [sent, setSent] = useState(false)
+  const [sent, setSent]       = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError]     = useState('')
   const set = k => e => setForm(f => ({...f,[k]:e.target.value}))
+
+  const handleSubmit = async e => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_HOST_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name:           form.name,
+          email:          form.email,
+          phone:          form.phone || 'Not provided',
+          property:       form.address,
+          timing:         form.timing || 'Not specified',
+          estate_details: form.description || 'Not provided',
+          _subject:       `New Host Inquiry from ${form.name} — ${form.address}`,
+          _replyto:       form.email,
+        })
+      })
+      const data = await res.json()
+      if (data.ok) { setSent(true) }
+      else { setError('Something went wrong. Please try again or call directly.') }
+    } catch {
+      setError('Could not connect. Please call (301) 555-0000 directly.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   if (sent) return (
     <div className="form-success">
@@ -399,7 +464,7 @@ function HostForm() {
   )
 
   return (
-    <form className="host-form" onSubmit={e => { e.preventDefault(); setSent(true) }}>
+    <form className="host-form" onSubmit={handleSubmit}>
       <div className="form-row">
         <div className="form-group">
           <label>Your Name</label>
@@ -435,7 +500,10 @@ function HostForm() {
         <textarea value={form.description} onChange={set('description')} rows={4}
           placeholder="What types of items are included? Size of the home? Any special considerations?"/>
       </div>
-      <button type="submit" className="btn-submit">Send Inquiry →</button>
+      {error && <div className="form-error" style={{marginBottom:'12px'}}>{error}</div>}
+      <button type="submit" className="btn-submit" disabled={loading}>
+        {loading ? 'Sending…' : 'Send Inquiry →'}
+      </button>
     </form>
   )
 }
@@ -556,6 +624,42 @@ export default function App() {
     const onScroll = () => setScrolled(window.scrollY > 50)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Inject Event schema for each sale into <head> for Google rich results
+  useEffect(() => {
+    const existing = document.getElementById('event-schema')
+    if (existing) existing.remove()
+    const events = SALES.map(s => ({
+      '@context': 'https://schema.org',
+      '@type': 'Event',
+      'name': s.title,
+      'description': s.description,
+      'startDate': s.dates[0],
+      'endDate': s.dates[s.dates.length - 1],
+      'eventStatus': s.status === 'active'
+        ? 'https://schema.org/EventScheduled'
+        : 'https://schema.org/EventScheduled',
+      'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
+      'location': {
+        '@type': 'Place',
+        'name': s.title,
+        'address': { '@type': 'PostalAddress', 'streetAddress': s.address }
+      },
+      'organizer': {
+        '@type': 'Organization',
+        'name': 'Estate Sales by Cheryl',
+        'url': 'https://cheryl-estate-sales.vercel.app'
+      },
+      'isAccessibleForFree': true,
+      'typicalAgeRange': '18+'
+    }))
+    const script = document.createElement('script')
+    script.id   = 'event-schema'
+    script.type = 'application/ld+json'
+    script.text = JSON.stringify(events)
+    document.head.appendChild(script)
+    return () => { const s = document.getElementById('event-schema'); if (s) s.remove() }
   }, [])
 
   const scrollTo = ref => ref.current?.scrollIntoView({ behavior:'smooth', block:'start' })

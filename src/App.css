@@ -890,6 +890,22 @@ input, select, textarea { font-family: inherit; }
 }
 .form-group select option { background: #2d1a0a; color: var(--text); }
 .form-group textarea { resize: vertical; }
+.form-error {
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  color: #e07050;
+  background: rgba(224,112,80,0.08);
+  border: 1px solid rgba(224,112,80,0.25);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.btn-submit:disabled,
+.alert-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
 .btn-submit {
   width: 100%;
   background: linear-gradient(135deg, #9a7228, #c9a84c, #a87e30);
